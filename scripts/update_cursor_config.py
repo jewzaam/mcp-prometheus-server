@@ -9,7 +9,9 @@ Based on the pattern from mcp-location-server.
 
 import json
 import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, Dict
 
@@ -46,8 +48,18 @@ def update_cursor_config(python_path: str, project_path: str) -> None:
         try:
             with open(config_path, 'r') as f:
                 config = json.load(f)
-        except (json.JSONDecodeError, IOError):
+            if not isinstance(config, dict):
+                raise ValueError("top-level JSON value is not an object")
+        except (ValueError, IOError):
+            # Keep the unreadable file in the system temp dir before it is replaced.
             print(f"Warning: Could not read existing config at {config_path}")
+            try:
+                fd, saved = tempfile.mkstemp(prefix="cursor-mcp-config-", suffix=".json")
+                os.close(fd)
+                shutil.copyfile(config_path, saved)
+                print(f"Copy of the unreadable config saved to {saved}")
+            except OSError as e:
+                print(f"Could not save a copy of the unreadable config: {e}")
             config = {}
     
     # Ensure mcpServers section exists
@@ -55,10 +67,10 @@ def update_cursor_config(python_path: str, project_path: str) -> None:
         config["mcpServers"] = {}
     
     # Add or update the server configuration
-    server_name = "template-python"
+    server_name = "mcp-prometheus-server"
     config["mcpServers"][server_name] = {
         "command": python_path,
-        "args": ["-m", "template_python.mcp_server"],
+        "args": ["-m", "mcp_prometheus_server.mcp_server"],
         "env": {
             "PYTHONPATH": project_path
         }

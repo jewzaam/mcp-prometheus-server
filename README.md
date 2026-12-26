@@ -21,6 +21,7 @@ This server acts as a bridge between AI assistants and Prometheus monitoring sys
 ### 1. `query_metric`
 Execute any PromQL query with relative time support.
 - **Parameters**: `query` (PromQL string), `relative_time` (optional, default: "5m")
+- **Output**: shows at most the first 5 series of the result, then "... and N more series"
 - **Example**: Query CPU usage for the last hour
 
 ### 2. `get_instance_value` 
@@ -31,16 +32,18 @@ Get current metric value for a specific instance.
 ### 3. `get_metric_history`
 Retrieve historical data over a time range.
 - **Parameters**: `metric_name`, `relative_time` (default: "1h"), `step` (default: "1m")
+- **Output**: shows only the last 10 data points of the range
 - **Example**: Get CPU usage history for the last 24 hours
 
 ### 4. `list_available_metrics`
 Query available metrics with optional filtering.
-- **Parameters**: `pattern` (optional regex filter)
+- **Parameters**: `pattern` (optional regex filter; no `relative_time`)
+- **Output**: lists at most the first 20 metric names, then "... and N more"; the listing is not exhaustive
 - **Example**: List all metrics matching "cpu.*"
 
 ## Relative Time Support
 
-All tools support relative time expressions:
+`query_metric`, `get_instance_value` and `get_metric_history` support relative time expressions (`list_available_metrics` does not):
 - **Minutes**: `1m`, `5m`, `30m`
 - **Hours**: `1h`, `6h`, `24h` 
 - **Days**: `1d`, `7d`, `30d`
@@ -84,14 +87,11 @@ The server supports multiple authentication methods:
 # Run the MCP server
 python -m mcp_prometheus_server.mcp_server
 
-# Or use the installed script
-mcp-prometheus-server
 ```
 
 ### Cursor IDE Integration
 ```bash
 make install-cursor
-python scripts/test_mcp_client.py
 # Restart Cursor to use the MCP server
 ```
 
