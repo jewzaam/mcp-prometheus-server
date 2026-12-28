@@ -29,7 +29,7 @@ class PrometheusClient:
         timeout: int = 30,
     ) -> None:
         """Initialize Prometheus client.
-        
+
         Args:
             prometheus_url: URL of the Prometheus server
             auth_token: Optional Bearer token for authentication
@@ -39,28 +39,29 @@ class PrometheusClient:
         """
         self.prometheus_url = prometheus_url.rstrip("/")
         self.timeout = timeout
-        
+
         # Prepare authentication headers
         auth_headers = {}
-        
+
         if auth_token:
             auth_headers["Authorization"] = f"Bearer {auth_token}"
         elif username and password:
             import base64
+
             credentials = base64.b64encode(f"{username}:{password}".encode()).decode()
             auth_headers["Authorization"] = f"Basic {credentials}"
-        
+
         # Initialize Prometheus API client
         self.pc = PrometheusConnect(
             url=self.prometheus_url,
-            headers=auth_headers if auth_headers else None,
+            headers=auth_headers or None,
             disable_ssl=False,
         )
 
         # HTTP client for direct API calls
         self.http_client = httpx.AsyncClient(
             base_url=self.prometheus_url,
-            headers=auth_headers if auth_headers else None,
+            headers=auth_headers or None,
             timeout=timeout,
         )
 
@@ -218,10 +219,7 @@ class PrometheusClient:
         """
         try:
             # Use label values API to get metric names
-            if pattern:
-                query = f'{{__name__=~"{pattern}"}}'
-            else:
-                query = '{__name__=~".+"}'
+            query = f'{{__name__=~"{pattern}"}}' if pattern else '{__name__=~".+"}'
 
             # Get unique metric names
             result = await self._execute_query(query)
@@ -234,7 +232,7 @@ class PrometheusClient:
                         metric_names.add(metric_name)
 
             logger.info(f"Found {len(metric_names)} available metrics")
-            return sorted(list(metric_names))
+            return sorted(metric_names)
 
         except Exception as e:
             logger.error(f"Failed to list metrics: {e}")
@@ -293,7 +291,7 @@ class PrometheusClient:
         Returns:
             Query result dictionary
         """
-        params = {"query": query}
+        params: dict[str, str | float] = {"query": query}
 
         if start_time and end_time:
             # Range query
@@ -311,7 +309,8 @@ class PrometheusClient:
         response = await self.http_client.get(endpoint, params=params)
         response.raise_for_status()
 
-        return response.json()
+        result: dict[str, Any] = response.json()
+        return result
 
     async def _execute_range_query(
         self,
@@ -331,7 +330,7 @@ class PrometheusClient:
         Returns:
             Query result dictionary
         """
-        params = {
+        params: dict[str, str | float] = {
             "query": query,
             "start": start_time.timestamp(),
             "end": end_time.timestamp(),
@@ -341,7 +340,8 @@ class PrometheusClient:
         response = await self.http_client.get("/api/v1/query_range", params=params)
         response.raise_for_status()
 
-        return response.json()
+        result: dict[str, Any] = response.json()
+        return result
 
     async def close(self) -> None:
         """Close HTTP client connections."""

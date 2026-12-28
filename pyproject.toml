@@ -38,7 +38,7 @@ dev = [
     "pytest-asyncio>=0.21.0",
     "pytest-cov>=4.0.0",
     "mypy>=1.0.0",
-    "ruff>=0.1.0",
+    "ruff==0.17.8",
 ]
 
 # MCP server entry point
@@ -80,13 +80,26 @@ ignore = [
     "PLR0913",  # Too many arguments
     "PLR0912",  # Too many branches
     "PLR0915",  # Too many statements
+    "PLR0911",  # Too many return statements (tool dispatcher)
     "PLW0603",  # Global statement usage (singleton pattern)
     "TRY300",   # Else after return (guard clause pattern)
     "COM812",   # Trailing comma missing (conflicts with formatter)
     "ERA001",   # Found commented-out code (template needs examples)
     "S603",     # subprocess call (needed for testing CLI functionality)  
     "PLC0415",  # import at module level (tests may need local imports)
+    "TRY003",   # Long messages in exception (messages are inline by design)
+    "TRY301",   # Raise within try (handled by the tool-call error wrapper)
+    "TRY400",   # logging.error vs exception (tracebacks not wanted in logs)
+    "EM101",    # String literal in exception (messages are inline by design)
+    "EM102",    # f-string in exception (messages are inline by design)
+    "G004",     # f-string in logging (used throughout)
+    "BLE001",   # Blind except (tool-call boundary returns an error result)
+    "PLR2004",  # Magic values in comparisons
+    "DTZ",      # Naive datetimes (Prometheus relative times are local)
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S106", "SLF001"]  # test credentials, private-member tests
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
