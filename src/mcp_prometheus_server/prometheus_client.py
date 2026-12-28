@@ -291,7 +291,7 @@ class PrometheusClient:
         Returns:
             Query result dictionary
         """
-        params = {"query": query}
+        params: dict[str, str | float] = {"query": query}
 
         if start_time and end_time:
             # Range query
@@ -309,7 +309,8 @@ class PrometheusClient:
         response = await self.http_client.get(endpoint, params=params)
         response.raise_for_status()
 
-        return response.json()
+        result: dict[str, Any] = response.json()
+        return result
 
     async def _execute_range_query(
         self,
@@ -329,7 +330,7 @@ class PrometheusClient:
         Returns:
             Query result dictionary
         """
-        params = {
+        params: dict[str, str | float] = {
             "query": query,
             "start": start_time.timestamp(),
             "end": end_time.timestamp(),
@@ -339,7 +340,8 @@ class PrometheusClient:
         response = await self.http_client.get("/api/v1/query_range", params=params)
         response.raise_for_status()
 
-        return response.json()
+        result: dict[str, Any] = response.json()
+        return result
 
     async def close(self) -> None:
         """Close HTTP client connections."""
