@@ -169,7 +169,7 @@ class TestPrometheusClient:
         with patch.object(client.http_client, "get") as mock_get:
             mock_get.side_effect = Exception("Invalid query")
 
-            with pytest.raises(Exception):
+            with pytest.raises(Exception, match="Invalid query"):
                 await client.query_metric("invalid query", "5m")
 
     @pytest.mark.asyncio

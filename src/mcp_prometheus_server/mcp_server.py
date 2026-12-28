@@ -52,8 +52,8 @@ async def handle_list_tools() -> list[Tool]:
                 "type": "object",
                 "properties": {
                     "query": {
-                        "type": "string", 
-                        "description": "PromQL query string (e.g., 'cpu_usage{instance=\"server1\"}', 'rate(http_requests_total[5m])', 'up == 0')"
+                        "type": "string",
+                        "description": "PromQL query string (e.g., 'cpu_usage{instance=\"server1\"}', 'rate(http_requests_total[5m])', 'up == 0')",
                     },
                     "relative_time": {
                         "type": "string",
@@ -272,7 +272,7 @@ async def main() -> None:
     """Run the MCP Prometheus server."""
     logger.info("Starting MCP Prometheus server...")
     logger.info(f"Prometheus URL: {prometheus_url}")
-    
+
     # Log authentication method
     if auth_token:
         logger.info("Using Bearer token authentication")
@@ -280,7 +280,7 @@ async def main() -> None:
         logger.info(f"Using basic authentication for user: {username}")
     else:
         logger.info("No authentication configured")
-    
+
     try:
         async with stdio_server() as (read_stream, write_stream):
             await server.run(
